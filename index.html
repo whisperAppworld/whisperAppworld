@@ -131,7 +131,7 @@ try{
 <label>Work</label>
 <select id="p-work" style="width:100%;padding:12px;margin:5px 0;border-radius:12px;border:1px solid #eee;background:#f8f8f8"><option value="">What do you do?</option><option>Student</option><option>Office / Business</option><option>Health / Nurse / Doctor</option><option>Teacher</option><option>Tech / IT</option><option>Artist / Creator</option><option>Other</option></select>
 <label>Education</label>
-<select id="p-education" style="width:100%;padding:12px;margin:5px 0;border-radius:12px;border:1px solid #eee;background:#f8f8f8"><option value="">Education level</option><option>High School</option><option>University / College</option><option>Bachelor Degree</option><option>Master Degree</option><option>PhD</option><option>Vocational / Trade</option></select>
+<select id="p-height" style="width:100%;padding:12px;margin:5px 0;border-radius:12px;border:1px solid #eee;background:#f8f8f8"><option value="">📏 Height</option><option>Under 160 cm</option><option>160 - 169 cm</option><option>170 - 179 cm</option><option>180 - 189 cm</option><option>190 cm +</option></select><select id="p-body" style="width:100%;padding:12px;margin:5px 0;border-radius:12px;border:1px solid #eee;background:#f8f8f8"><option value="">🧍 Body type</option><option>Slim</option><option>Average</option><option>Athletic</option><option>Curvy</option><option>Plus size</option><option>Prefer not to say</option></select><select id="p-drinks" style="width:100%;padding:12px;margin:5px 0;border-radius:12px;border:1px solid #eee;background:#f8f8f8"><option value="">🍷 Drinks</option><option>Never</option><option>Rarely</option><option>Sometimes</option><option>Often</option></select><select id="p-smokes" style="width:100%;padding:12px;margin:5px 0;border-radius:12px;border:1px solid #eee;background:#f8f8f8"><option value="">🚬 Smokes</option><option>Never</option><option>Rarely</option><option>Sometimes</option><option>Yes</option></select><select id="p-education" style="width:100%;padding:12px;margin:5px 0;border-radius:12px;border:1px solid #eee;background:#f8f8f8"><option value="">Education level</option><option>High School</option><option>University / College</option><option>Bachelor Degree</option><option>Master Degree</option><option>PhD</option><option>Vocational / Trade</option></select>
 
 <button onclick="saveProfile()" style="background:linear-gradient(135deg,#ff5a8a,#ff8a5c);color:white;border:none;padding:14px;width:100%;border-radius:14px;font-weight:800;font-size:16px;margin-top:8px">Save Profile 💖</button>
 </div>
@@ -268,69 +268,72 @@ function renderSwipeInner(){
   var u = window._swipeList[window._swipeIdx||0] || window._swipeList[0];
   var name = u.name || u.display_name || 'User';
   var age = u.age || '';
-  var city = u.city || '';
-  var country = u.country || '';
-  var photo = u.photo_url || u.photo || u.avatar_url || 'https://via.placeholder.com/400x600?text=No+Photo';
+  var city = u.location_city || u.city || '';
+  var country = u.location_country || u.country || '';
+  var _rawPhotos = u.photos || u.photo_urls || u.images || [];
+  if(typeof _rawPhotos === 'string'){ try{ _rawPhotos = JSON.parse(_rawPhotos); }catch(e){ _rawPhotos = _rawPhotos.split(','); } }
+  var _allPhotos = [u.photo_url, u.photo, u.avatar_url].concat(Array.isArray(_rawPhotos)?_rawPhotos:[]).map(function(x){return (x||'').trim();}).filter(function(x,i,a){return x && a.indexOf(x)===i;});
+  var photo = _allPhotos[0] || 'https://via.placeholder.com/400x600?text=No+Photo';
+  window._swipePhotos = _allPhotos.length ? _allPhotos : [photo];
+  if(window._swipePhotoFor !== name){ window._swipePhotoFor = name; window._swipePhotoIdx = 0; }
   var bio = u.bio || u.about || 'Friendly, calm, and always up for a real conversation.';
   var interests = (u.interests||'').toString().split(',').map(s=>s.trim()).filter(Boolean);
-  if(interests.length===0) interests = ['Gym','Wine','Music','Football','Movies','Travel','Food'];
-  var looking = u.looking_for || 'Friendship';
-  var goal = u.goal || 'Chat';
-  var height = u.height ? 'Height: '+u.height : 'Height: 178 cm';
-  var body = u.body_type || 'Athletic';
-  var drinks = u.drinks ? 'Drinks: '+u.drinks : 'Drinks: Sometimes';
-  var smokes = u.smokes ? 'Smokes: '+u.smokes : 'Smokes: No';
-  var job = u.job || 'Teacher';
-  var edu = u.education || 'Master Degree';
-  var langs = u.languages || 'English, Spanish';
+  var looking = u.looking || u.looking_for || 'Not set';
+  var goal = u.goal || 'Not set';
+  var height = u.height ? 'Height: '+u.height : '';
+  var body = u.body_type || '';
+  var drinks = u.drinks ? 'Drinks: '+u.drinks : '';
+  var smokes = u.smokes ? 'Smokes: '+u.smokes : '';
+  var job = u.job || u.work || '';
+  var edu = u.education || '';
+  var langs = u.languages || u.language || '';
   var total = window._swipeList.length;
   var idx = (window._swipeIdx||0)+1;
 
   card.innerHTML =
   '<div style="background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.12);max-width:420px;margin:0 auto;padding-bottom:16px">'
     + '<div style="position:relative;height:520px;background:#eee">'
-    + '<img src="'+photo+'" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.src=\'https://via.placeholder.com/400x600?text=No+Photo\'">'
+    + '<img id="swipe-main-img" src="'+photo+'" onclick="nextSwipePhoto()" style="width:100%;height:100%;object-fit:cover;display:block;cursor:pointer" onerror="this.src=\'https://via.placeholder.com/400x600?text=No+Photo\'">'
     + '<div style="position:absolute;top:12px;left:12px;right:12px;display:flex;gap:6px">'+ Array(5).fill('<div style="flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,0.5)"></div>').join('') +'</div>'
     + '<div style="position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.6);color:#fff;font-size:12px;padding:4px 10px;border-radius:99px;font-weight:700">'+idx+' / '+total+'</div>'
     + '<div style="position:absolute;left:0;right:0;bottom:0;padding:40px 16px 16px;background:linear-gradient(transparent,rgba(0,0,0,0.75));color:#fff">'
-    + '<div style="font-size:26px;font-weight:800;line-height:1">'+name+', '+age+' <span style="font-size:16px">🇸🇳</span> <span style="color:#4fc3f7;font-size:18px">✔</span></div>'
+    + '<div style="font-size:26px;font-weight:800;line-height:1">'+name+', '+age+' <span style="font-size:16px">'+countryFlag(country)+'</span> '+((u.email_verified||u.photo_verified)?'<span style="color:#4fc3f7;font-size:18px">✔</span>':'')</div>'
     + '<div style="font-size:13px;opacity:0.9;margin-top:6px">📍 '+(city?city+', ':'')+country+' • 12 km away</div>'
     + '</div></div>'
 
   // Thumbnails row
     + '<div style="display:flex;gap:8px;padding:12px 12px 0;overflow-x:auto">'
-    + '<img src="'+photo+'" style="width:84px;height:64px;object-fit:cover;border-radius:12px">'
-    + '<img src="'+photo+'" style="width:84px;height:64px;object-fit:cover;border-radius:12px;opacity:0.9">'
-    + '<img src="'+photo+'" style="width:84px;height:64px;object-fit:cover;border-radius:12px;opacity:0.9">'
-    + '<div style="min-width:84px;height:64px;border-radius:12px;background:#eee;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#555">+4 more</div>'
+    + window._swipePhotos.slice(0,4).map(function(ph,i){return '<img src="'+ph+'" onclick="setSwipePhoto('+i+')" style="width:84px;height:64px;object-fit:cover;border-radius:12px;cursor:pointer;'+(i===(window._swipePhotoIdx||0)?'outline:2px solid #e11d48':'opacity:0.9')+'">';}).join('')
+    + (window._swipePhotos.length>4 ? '<div style="min-width:84px;height:64px;border-radius:12px;background:#eee;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#555">+'+(window._swipePhotos.length-4)+' more</div>' : '')
     + '</div>'
 
   // Looking / Goal
     + '<div style="display:flex;gap:8px;padding:12px 12px 0">'
-    + '<div style="flex:1;background:#f6f6f6;border-radius:99px;padding:8px 10px;font-size:12px;font-weight:600;text-align:center">👥 Looking for: '+looking+'</div>'
-    + '<div style="flex:1;background:#f6f6f6;border-radius:99px;padding:8px 10px;font-size:12px;font-weight:600;text-align:center">💬 Goal: '+goal+'</div>'
+    + '<div style="flex:1;background:#f6f6f6;color:#111;border-radius:99px;padding:8px 10px;font-size:12px;font-weight:600;text-align:center">👥 Looking for: '+looking+'</div>'
+    + '<div style="flex:1;background:#f6f6f6;color:#111;border-radius:99px;padding:8px 10px;font-size:12px;font-weight:600;text-align:center">💬 Goal: '+goal+'</div>'
     + '</div>'
 
   // BASICS
     + '<div style="text-align:center;font-weight:800;font-size:12px;letter-spacing:1px;color:#666;margin:16px 0 8px">BASICS</div>'
     + '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 12px">'
-    + '<span style="background:#e8e8e8;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:600">📏 '+height+'</span>'
-    + '<span style="background:#e8e8e8;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:600">🧍 '+body+'</span>'
-    + '<span style="background:#e8e8e8;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:600">🍷 '+drinks+'</span>'
-    + '<span style="background:#e8e8e8;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:600">🚬 '+smokes+'</span>'
-    + '<span style="background:#e8e8e8;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:600">💼 Job: '+job+'</span>'
-    + '<span style="background:#e8e8e8;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:600">🎓 Education: '+edu+'</span>'
-    + '<span style="background:#e8e8e8;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:600">🌐 Languages: '+langs+'</span>'
+    + (height?'<span style="background:#e8e8e8;color:#111;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:600">📏 '+height+'</span>':'')
+    + (body?'<span style="background:#e8e8e8;color:#111;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:600">🧍 '+body+'</span>':'')
+    + (drinks?'<span style="background:#e8e8e8;color:#111;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:600">🍷 '+drinks+'</span>':'')
+    + (smokes?'<span style="background:#e8e8e8;color:#111;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:600">🚬 '+smokes+'</span>':'')
+    + (job?'<span style="background:#e8e8e8;color:#111;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:600">💼 Job: '+job+'</span>':'')
+    + (edu?'<span style="background:#e8e8e8;color:#111;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:600">🎓 Education: '+edu+'</span>':'')
+    + (langs?'<span style="background:#e8e8e8;color:#111;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:600">🌐 Languages: '+langs+'</span>':'')
+    + ((!height&&!body&&!drinks&&!smokes&&!job&&!edu&&!langs)?'<span style="color:#888;font-size:12px">No basics added yet</span>':'')
     + '</div>'
 
   // PROFILE
     + '<div style="text-align:center;font-weight:800;font-size:12px;letter-spacing:1px;color:#b98a5a;margin:16px 0 8px">PROFILE</div>'
     + '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 12px">'
-    + '<span style="background:#fff;border:1px solid #eee;padding:8px 12px;border-radius:99px;font-size:12px">❤️ Serious Relationship</span>'
-    + '<span style="background:#fff;border:1px solid #eee;padding:8px 12px;border-radius:99px;font-size:12px">🇺🇸 USA</span>'
-    + '<span style="background:#fff;border:1px solid #eee;padding:8px 12px;border-radius:99px;font-size:12px">🌙 Night / Late</span>'
-    + '<span style="background:#fff;border:1px solid #eee;padding:8px 12px;border-radius:99px;font-size:12px">🏖️ Beach</span>'
-    + '<span style="background:#fff;border:1px solid #eee;padding:8px 12px;border-radius:99px;font-size:12px">⛰️ Adventure</span>'
+    + '<span style="background:#fff;color:#111;border:1px solid #ddd;padding:8px 12px;border-radius:99px;font-size:12px">❤️ '+looking+'</span>'
+    + '<span style="background:#fff;color:#111;border:1px solid #ddd;padding:8px 12px;border-radius:99px;font-size:12px">'+countryFlag(country)+' '+(country||'Unknown')+'</span>'
+    + ((u.relationship)?'<span style="background:#fff;color:#111;border:1px solid #ddd;padding:8px 12px;border-radius:99px;font-size:12px">'+u.relationship+'</span>':'')
+    + ((u.nationality)?'<span style="background:#fff;color:#111;border:1px solid #ddd;padding:8px 12px;border-radius:99px;font-size:12px">'+u.nationality+'</span>':'')
+    + ((u.timezone)?'<span style="background:#fff;color:#111;border:1px solid #ddd;padding:8px 12px;border-radius:99px;font-size:12px">'+u.timezone+'</span>':'')
     + '</div>'
 
   // INTERESTS
@@ -355,7 +358,7 @@ function countryFlag(c){var m={'france':'🇫🇷','spain':'🇪🇸','equatoria
 function getVerifiedFor(name){ try{ var deck=null; try{ deck = (typeof getDeck==='function') ? getDeck() : null; }catch(e){} if(deck){ var fd=deck.find(function(x){return x&&x.name===name;}); if(fd && (fd.email_verified||fd.photo_verified)) return {email:!!fd.email_verified, photo:!!fd.photo_verified}; } var all=JSON.parse(localStorage.getItem('all_profiles')||'[]'); var f=all.find(function(x){return x&&x.name===name;}); if(!f) return null; return {email:!!f.email_verified, photo:!!f.photo_verified}; }catch(e){ return null; } }
 function badgesHtmlFor(name){ var v=getVerifiedFor(name); if(!v||(!v.email&&!v.photo)) return ''; var s='<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">'; if(v.email) s+='<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:800">Email Verified</span>'; if(v.photo) s+='<span style="background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:800">📸 Photo Verified</span>'; return s+'</div>'; }
 
-window._swipePhotoIdx=0; window._swipePhotoFor=null; function nextSwipePhoto(){ var photos=window._swipePhotos||[]; if(!photos.length) return; window._swipePhotoIdx=((window._swipePhotoIdx||0)+1)%photos.length; var img=document.querySelector('#swipe-card .new-photo img'); if(img){ img.src=photos[window._swipePhotoIdx]; } var dots=document.querySelectorAll('#swipe-card .new-dots span'); dots.forEach(function(s,i){ s.style.color=(i===window._swipePhotoIdx?'#fff':'rgba(255,255,255,.4)'); }); } function passPerson(){
+window._swipePhotoIdx=0; window._swipePhotoFor=null; function nextSwipePhoto(){ var photos=window._swipePhotos||[]; if(!photos.length) return; window._swipePhotoIdx=((window._swipePhotoIdx||0)+1)%photos.length; var img=document.getElementById('swipe-main-img'); if(img) img.src=photos[window._swipePhotoIdx]; } function setSwipePhoto(i){ var photos=window._swipePhotos||[]; if(!photos[i]) return; window._swipePhotoIdx=i; var img=document.getElementById('swipe-main-img'); if(img) img.src=photos[i]; } function passPerson(){
   try{
     var btn=document.querySelector('.btn-pass');
     if(btn){ btn.style.background='#555 !important'; btn.style.transform='scale(0.95)'; setTimeout(function(){ btn.style.background=''; btn.style.transform=''; },200); }
@@ -585,7 +588,7 @@ async function saveMyProfile(){ alert('Saving...');
   var locEl=document.getElementById('p-location'); var _pfC=document.getElementById('pf-country'); var country=(_pfC&&_pfC.value.trim())? _pfC.value.trim() : (locEl&&locEl.value.trim()?locEl.value.trim():'Equatorial Guinea'); if(locEl) locEl.value=country;
   var bioEl=document.getElementById('p-bio'); var intEl=document.getElementById('p-interests');
   var langEl=document.getElementById('p-language'); var lookEl=document.getElementById('p-looking'); var relEl=document.getElementById('p-relationship'); window._myPhoto=finalPhotos[0]||'';
-  var _prev=null; try{ var _a0=JSON.parse(localStorage.getItem('all_profiles')||'[]'); _prev=_a0.find(function(x){return x&&x.name===n.value.trim();}); }catch(e){} var _ver=window._myVerification||(_prev?{email:_prev.email_verified,photo:_prev.photo_verified}:{email:false,photo:false}); var _oldCountry=''; try{ _oldCountry=JSON.parse(localStorage.getItem('my_profile')||'{}').country||''; }catch(e){} var _countryChanged=_oldCountry && country && _oldCountry.toLowerCase()!==country.toLowerCase(); var prof={name:n.value.trim(), age:age, gender:gender, country:country, bio:bioEl?bioEl.value.trim():'', interests:intEl?intEl.value.trim():'', language:langEl?langEl.value.trim():'', looking:lookEl?lookEl.value:'', relationship:relEl?relEl.value:'', goal:(document.getElementById('p-goal')||{}).value||'', nationality:(document.getElementById('p-nationality')||{}).value||'', timezone:(document.getElementById('p-timezone')||{}).value||'', holiday:(document.getElementById('p-holiday')||{}).value||'', work:(document.getElementById('p-work')||{}).value||'', education:(document.getElementById('p-education')||{}).value||'', photo:window._myPhoto||'', photos:finalPhotos, time:Date.now(), email_verified:!!_ver.email, photo_verified:!!_ver.photo};
+  var _prev=null; try{ var _a0=JSON.parse(localStorage.getItem('all_profiles')||'[]'); _prev=_a0.find(function(x){return x&&x.name===n.value.trim();}); }catch(e){} var _ver=window._myVerification||(_prev?{email:_prev.email_verified,photo:_prev.photo_verified}:{email:false,photo:false}); var _oldCountry=''; try{ _oldCountry=JSON.parse(localStorage.getItem('my_profile')||'{}').country||''; }catch(e){} var _countryChanged=_oldCountry && country && _oldCountry.toLowerCase()!==country.toLowerCase(); var prof={name:n.value.trim(), age:age, gender:gender, country:country, bio:bioEl?bioEl.value.trim():'', interests:intEl?intEl.value.trim():'', language:langEl?langEl.value.trim():'', looking:lookEl?lookEl.value:'', relationship:relEl?relEl.value:'', goal:(document.getElementById('p-goal')||{}).value||'', nationality:(document.getElementById('p-nationality')||{}).value||'', timezone:(document.getElementById('p-timezone')||{}).value||'', holiday:(document.getElementById('p-holiday')||{}).value||'', work:(document.getElementById('p-work')||{}).value||'', education:(document.getElementById('p-education')||{}).value||'', height:(document.getElementById('p-height')||{}).value||'', body_type:(document.getElementById('p-body')||{}).value||'', drinks:(document.getElementById('p-drinks')||{}).value||'', smokes:(document.getElementById('p-smokes')||{}).value||'', photo:window._myPhoto||'', photos:finalPhotos, time:Date.now(), email_verified:!!_ver.email, photo_verified:!!_ver.photo};
   try{ localStorage.setItem('my_profile', JSON.stringify(prof)); var all=[]; try{all=JSON.parse(localStorage.getItem('all_profiles')||'[]');}catch(e){} all=all.filter(function(x){return x.name!==prof.name}); all.unshift(prof); localStorage.setItem('all_profiles', JSON.stringify(all));
   try{
     if(window.supabase){
