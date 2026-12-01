@@ -258,6 +258,9 @@ function swipeSuper(){ var u=(window._swipeList||[])[window._swipeIdx||0]; if(u)
 function renderSwipeInner(){
   var card = document.getElementById('swipe-card');
   if(!card) return;
+  // OLD WORKING BEHAVIOUR: always refill deck from all_profiles
+  try{ window._swipeList = getDeck(); }catch(e){ window._swipeList = window._swipeList || []; }
+  if((window._swipeIdx||0) >= window._swipeList.length) window._swipeIdx = 0;
   if(!window._swipeList || window._swipeList.length===0){
     card.innerHTML = '<div style="text-align:center;padding:40px;color:#888"><h3>No more people nearby</h3><p>Check back later</p></div>';
     return;
