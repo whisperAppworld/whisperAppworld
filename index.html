@@ -265,6 +265,7 @@ function renderSwipeInner(){
     card.innerHTML = '<div style="text-align:center;padding:40px;color:#888"><h3>No more people nearby</h3><p>Check back later</p></div>';
     return;
   }
+  try{ var _ld=document.getElementById('discover-loading'); if(_ld) _ld.style.display='none'; document.querySelectorAll('div,p,span').forEach(function(el){ if(el.children.length===0 && el.textContent.indexOf('Loading people')>=0){ el.style.display='none'; if(el.parentElement) el.parentElement.style.display='none'; } }); }catch(e){}
   var u = window._swipeList[window._swipeIdx||0] || window._swipeList[0];
   var name = u.name || u.display_name || 'User';
   var age = u.age || '';
@@ -297,7 +298,7 @@ function renderSwipeInner(){
     + '<div style="position:absolute;top:12px;left:12px;right:12px;display:flex;gap:6px">'+ Array(5).fill('<div style="flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,0.5)"></div>').join('') +'</div>'
     + '<div style="position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.6);color:#fff;font-size:12px;padding:4px 10px;border-radius:99px;font-weight:700">'+idx+' / '+total+'</div>'
     + '<div style="position:absolute;left:0;right:0;bottom:0;padding:40px 16px 16px;background:linear-gradient(transparent,rgba(0,0,0,0.75));color:#fff">'
-    + '<div style="font-size:26px;font-weight:800;line-height:1">'+name+', '+age+' <span style="font-size:16px">'+countryFlag(country)+'</span> '+((u.email_verified||u.photo_verified)?'<span style="color:#4fc3f7;font-size:18px">✔</span>':'')+'</div>'
+    + '<div style="font-size:26px;font-weight:800;line-height:1">'+name+', '+age+' <span style="font-size:16px">'+countryFlag(country)+'</span> '+((u.email_verified||u.photo_verified)?'<span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;background:#1d9bf0;border-radius:50%;color:#fff;font-size:14px;font-weight:900;line-height:1;vertical-align:2px">✓</span>':'')+'</div>'
     + '<div style="font-size:13px;opacity:0.9;margin-top:6px">📍 '+(city?city+', ':'')+country+' • 12 km away</div>'
     + '</div></div>'
 
